@@ -1,0 +1,67 @@
+name: device-stack
+services:
+  postgres:
+    image: postgres:16.3-alpine
+    container_name: device-postgres
+    restart: unless-stopped
+    env_file:
+      - ./compose/postgres.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [devnet]
+
+  device-registration-api:
+    build:
+      context: ./services/device-registration-api
+      dockerfile: Dockerfile
+    image: docker.io/briayanpineros/registration-api:${IMAGE_TAG:-latest}
+    container_name: device-registration-api
+    restart: unless-stopped
+    env_file:
+      - ./compose/device-registration-api.env
+      - ./compose/postgres.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [devnet]
+
+  statistics-api:
+    build:
+      context: ./services/statistics-api
+      dockerfile: Dockerfile
+    image: docker.io/briayanpineros/statistics-api:${IMAGE_TAG:-latest}
+    container_name: statistics-api
+    restart: unless-stopped
+    env_file:
+      - ./compose/statistics-api.env
+      - ./compose/postgres.env
+    depends_on:
+      device-registration-api:
+        condition: service_healthy
+    ports:
+      - "8002:8002"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8002/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [devnet]
+
+networks:
+  devnet: {}
+
+volumes:
+  pgdata: {}

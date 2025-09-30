@@ -1,0 +1,40 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Python bytecode/cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Test/lint caches
+.pytest_cache/
+.mypy_cache/
+.coverage*
+
+# Docker Compose overrides
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Logs
+*.log
+logs/
+
+# Env files & secrets
+env/
+.env
+.env.*
+*.env
+*.secret
+*.secrets
+*.key
+*.pem
